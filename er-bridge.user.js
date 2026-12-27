@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ER Assistant Link
 // @namespace    er-quick
-// @version      1.0
+// @version      1.1
 // @description  Carries the sentence you type in the ER panel to your own ER Assistant page in Claude, and carries the answer back. No patient data.
 // @match        https://*.moh.gov.sa/*
 // @match        https://claude.ai/*
@@ -22,7 +22,9 @@
     addEventListener('message', e => {
       if (e.source !== window && e.origin !== location.origin) return;
       const d = text(e.data);
-      if (d.startsWith('ERQ:') && d.length < 5000) GM_setValue('er_q', d.slice(4));
+      if (!d.startsWith('ERQ:') || d.length >= 5000) return;
+      window.postMessage('ERA:{"id":"bridge","v":"1.1"}', location.origin);
+      GM_setValue('er_q', d.slice(4));
     });
     GM_addValueChangeListener('er_a', (n, o, v) => window.postMessage('ERA:' + text(v), location.origin));
   } else {
